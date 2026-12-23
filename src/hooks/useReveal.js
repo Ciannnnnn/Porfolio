@@ -8,6 +8,11 @@ export function useReveal(options = { threshold: 0.12, rootMargin: '0px 0px -40p
     const node = ref.current;
     if (!node) return;
 
+    if (!('IntersectionObserver' in window)) {
+      setIsVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setIsVisible(true);

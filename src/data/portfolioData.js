@@ -6,7 +6,8 @@ export const PROFILE = {
   university: 'President Ramon Magsaysay State University (Main) — Iba Campus',
   location: 'Zambales, Philippines',
   bio: 'I build reliable web applications, Android experiences, and performance-conscious software. Currently in my 4th year of BS Information Technology, bridging low-level fundamentals in C and C++ with modern interfaces in React, PHP, Java, Python, Kotlin, and MySQL.',
-  avatar: '/assets/profile.jpg',
+  avatarLight: '/assets/profile-light.jpg',
+  avatarDark: '/assets/profile-dark.png',
   contacts: {
     email: 'johncianlioc01@gmail.com',
     facebookHandle: 'johncian.lioc.1',

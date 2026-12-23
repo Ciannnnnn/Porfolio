@@ -11,15 +11,24 @@ export default function Hackathons() {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setActiveAsset(null);
     };
+
+    if (!activeAsset) return;
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [activeAsset]);
 
   return (
-    <section id="hackathons" className="section">
+    <section id="activities" className="section">
       <div className="container" ref={ref}>
         <div className={`section-header reveal ${visible ? 'is-visible' : ''}`}>
-          <div className="section-index">03 // Hackathons &amp; Credentials</div>
+          <div className="section-index">03 // Activities &amp; Credentials</div>
           <h2 className="section-title">Competition &amp; Field Experience</h2>
           <p className="section-subtitle">
             Verified participation in regional and collegiate hackathons — building under real deadlines.
@@ -42,7 +51,7 @@ export default function Hackathons() {
                 style={{
                   position: 'relative',
                   height: '240px',
-                  backgroundColor: '#08101e',
+                  backgroundColor: 'var(--media-bg)',
                   borderBottom: '1px solid var(--border-subtle)',
                   overflow: 'hidden',
                 }}
@@ -116,7 +125,7 @@ export default function Hackathons() {
                     borderRadius: '999px',
                     fontSize: '0.72rem',
                     fontWeight: 600,
-                    background: 'rgba(6, 10, 18, 0.82)',
+                    background: 'var(--control-bg)',
                     backdropFilter: 'blur(8px)',
                     border: '1px solid rgba(56, 189, 248, 0.35)',
                     color: 'var(--blue-ice)',
@@ -223,7 +232,7 @@ export default function Hackathons() {
             position: 'fixed',
             inset: 0,
             zIndex: 100,
-            backgroundColor: 'rgba(3, 6, 12, 0.86)',
+            backgroundColor: 'var(--modal-overlay)',
             backdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
@@ -241,7 +250,7 @@ export default function Hackathons() {
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              background: '#0b1220',
+              background: 'var(--modal-bg)',
               borderColor: 'var(--border-tech-strong)',
             }}
           >
@@ -275,7 +284,7 @@ export default function Hackathons() {
                   height: '34px',
                   borderRadius: '8px',
                   border: '1px solid var(--border-subtle)',
-                  background: 'rgba(16, 26, 46, 0.9)',
+                  background: 'var(--control-bg)',
                   color: 'var(--text-primary)',
                   cursor: 'pointer',
                 }}
@@ -284,7 +293,7 @@ export default function Hackathons() {
               </button>
             </div>
 
-            <div style={{ flex: 1, overflow: 'auto', padding: '1rem', background: '#060a12' }}>
+            <div style={{ flex: 1, overflow: 'auto', padding: '1rem', background: 'var(--modal-content-bg)' }}>
               {activeAsset.assetType === 'pdf' ? (
                 <iframe
                   src={activeAsset.assetUrl}
@@ -328,6 +337,11 @@ export default function Hackathons() {
         @media (max-width: 860px) {
           .hackathons-grid {
             grid-template-columns: 1fr;
+          }
+        }
+        @media (max-width: 480px) {
+          .hackathons-grid article > div:first-child {
+            height: 210px;
           }
         }
       `}</style>

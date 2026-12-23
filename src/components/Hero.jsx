@@ -1,9 +1,46 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Check, Copy, Mail, MapPin, GraduationCap, Cpu } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 export default function Hero() {
   const [copied, setCopied] = useState(false);
+  const [typedRole, setTypedRole] = useState('');
+  const roles = ['Full Stack Developer', 'Mobile App Developer', 'Systems Developer', 'Web Developer'];
+
+  useEffect(() => {
+    let timeoutId;
+    let roleIndex = 0;
+    let characterIndex = 0;
+    let deleting = false;
+
+    const typeNextCharacter = () => {
+      const role = roles[roleIndex];
+
+      if (!deleting) {
+        characterIndex += 1;
+        setTypedRole(role.slice(0, characterIndex));
+        if (characterIndex === role.length) {
+          deleting = true;
+          timeoutId = window.setTimeout(typeNextCharacter, 1500);
+          return;
+        }
+      } else {
+        characterIndex -= 1;
+        setTypedRole(role.slice(0, characterIndex));
+        if (characterIndex === 0) {
+          deleting = false;
+          roleIndex = (roleIndex + 1) % roles.length;
+          timeoutId = window.setTimeout(typeNextCharacter, 300);
+          return;
+        }
+      }
+
+      timeoutId = window.setTimeout(typeNextCharacter, deleting ? 45 : 75);
+    };
+
+    timeoutId = window.setTimeout(typeNextCharacter, 300);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -94,7 +131,8 @@ export default function Hero() {
               letterSpacing: '-0.015em',
             }}
           >
-            {PROFILE.tagline}
+            {typedRole}
+            <span className="typewriter-caret" aria-hidden="true">|</span>
           </p>
 
           <p
@@ -119,8 +157,8 @@ export default function Hero() {
               marginTop: '2rem',
             }}
           >
-            <a href="#hackathons" className="btn-primary">
-              View Hackathons &amp; Work
+            <a href="#activities" className="btn-primary">
+              View Activities &amp; Work
               <ArrowRight size={17} />
             </a>
 
@@ -177,119 +215,26 @@ export default function Hero() {
 
         {/* Right Column: Portrait Blueprint Card */}
         <div className="hero-card-wrap">
-          <div
-            className="tech-panel corner-frame"
-            style={{
-              padding: '1.1rem',
-              maxWidth: '380px',
-              width: '100%',
-              margin: '0 auto',
-            }}
-          >
-            {/* Top window bar */}
+          <div className="profile-photo-wrap">
             <div
-              className="font-mono"
+              className="tech-panel profile-photo-panel"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: '0.72rem',
-                color: 'var(--text-muted)',
-                paddingBottom: '0.8rem',
-                marginBottom: '0.9rem',
-                borderBottom: '1px solid var(--border-subtle)',
+                padding: '0.65rem',
               }}
             >
-              <span>profile_id // jcl-2026</span>
-              <span style={{ color: 'var(--blue-cyan)' }}>STATUS: ACTIVE</span>
-            </div>
-
-            {/* Portrait Image */}
-            <div
-              style={{
-                position: 'relative',
-                borderRadius: '10px',
-                overflow: 'hidden',
-                border: '1px solid rgba(56, 189, 248, 0.2)',
-                backgroundColor: '#0b1220',
-                aspectRatio: '4 / 5',
-              }}
-            >
-              <img
-                src={PROFILE.avatar}
-                alt="Portrait of John Cian L. Lioc"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  objectPosition: 'center top',
-                  display: 'block',
-                  transition: 'transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  background:
-                    'linear-gradient(180deg, transparent 58%, rgba(6, 10, 18, 0.88) 100%)',
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: '0.95rem',
-                  left: '1rem',
-                  right: '1rem',
-                  display: 'flex',
-                  alignItems: 'flex-end',
-                  justifyContent: 'space-between',
-                  gap: '0.5rem',
-                }}
-              >
-                <div>
-                  <div className="font-display" style={{ fontWeight: 700, fontSize: '1.05rem', color: '#fff' }}>
-                    John Cian L. Lioc
-                  </div>
-                  <div className="font-mono" style={{ fontSize: '0.72rem', color: 'var(--blue-ice)' }}>
-                    RAITE 2026 Competitor
-                  </div>
-                </div>
-                <a
-                  href={`mailto:${PROFILE.contacts.email}`}
-                  aria-label="Send email to John Cian L. Lioc"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: '34px',
-                    height: '34px',
-                    borderRadius: '8px',
-                    background: 'rgba(14, 165, 233, 0.2)',
-                    border: '1px solid rgba(56, 189, 248, 0.45)',
-                    color: '#fff',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <Mail size={16} />
-                </a>
+              <div className="profile-photo-frame">
+                <img
+                  src={PROFILE.avatarLight}
+                  alt="Portrait of John Cian L. Lioc"
+                  className="profile-photo profile-photo-light"
+                />
+                <img
+                  src={PROFILE.avatarDark}
+                  alt=""
+                  aria-hidden="true"
+                  className="profile-photo profile-photo-dark"
+                />
               </div>
-            </div>
-
-            {/* Bottom tech telemetry */}
-            <div
-              className="font-mono"
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                marginTop: '0.85rem',
-                fontSize: '0.73rem',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              <span>REACT · PHP · KOTLIN</span>
-              <span style={{ color: 'var(--blue-cyan)' }}>C / C++ / JAVA</span>
             </div>
           </div>
         </div>
@@ -301,6 +246,126 @@ export default function Hero() {
           grid-template-columns: 1.25fr 0.9fr;
           gap: 3.5rem;
           align-items: center;
+        }
+        .typewriter-role {
+          min-height: 1.8em;
+        }
+        .profile-photo-wrap {
+          position: relative;
+          width: 100%;
+          max-width: 390px;
+          margin: 0 auto;
+          border-radius: 22px;
+        }
+        .profile-photo-panel {
+          position: relative;
+          z-index: 1;
+          width: 100%;
+          margin: 0;
+          border-radius: 22px;
+          border-color: var(--profile-card-border);
+          box-shadow: var(--profile-card-shadow);
+        }
+        .profile-photo-frame {
+          position: relative;
+          overflow: hidden;
+          aspect-ratio: 4 / 5;
+          border: 1px solid var(--profile-frame-border);
+          border-radius: 16px;
+          background: var(--profile-matte);
+          box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+        }
+        .profile-photo {
+          position: absolute;
+          inset: 0;
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center 35%;
+          filter: saturate(0.96) contrast(1.02);
+          transition:
+            opacity 450ms ease,
+            transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .profile-photo-dark {
+          opacity: 1;
+        }
+        :root[data-theme='light'] .profile-photo-light {
+          opacity: 1;
+        }
+        :root[data-theme='light'] .profile-photo-dark {
+          opacity: 0;
+        }
+        :root:not([data-theme='light']) .profile-photo-light {
+          opacity: 0;
+        }
+        :root:not([data-theme='light']) .profile-photo-dark {
+          opacity: 1;
+        }
+        .profile-photo-wrap:hover .profile-photo {
+          transform: scale(1.025);
+        }
+        .profile-photo-panel:hover {
+          transform: none;
+        }
+        @media (max-width: 920px) {
+          .hero-grid {
+            grid-template-columns: 1fr;
+            gap: 2.75rem;
+          }
+        }
+        @media (max-width: 768px) {
+          #top {
+            padding-top: 6.6rem !important;
+            padding-bottom: 3.5rem !important;
+          }
+          .hero-grid {
+            gap: 2.25rem;
+          }
+          .hero-card-wrap {
+            width: 100%;
+          }
+        }
+        @media (max-width: 480px) {
+          #top .container {
+            padding-left: 1rem;
+            padding-right: 1rem;
+          }
+          #top h1 {
+            font-size: 2.25rem !important;
+            overflow-wrap: anywhere;
+          }
+          #top > .hero-grid > div:first-child > p:nth-of-type(1) {
+            min-height: 2.2em;
+            font-size: 1.05rem !important;
+          }
+          #top > .hero-grid > div:first-child > p:nth-of-type(2) {
+            font-size: 0.94rem;
+          }
+          #top .btn-primary,
+          #top .btn-secondary {
+            width: 100%;
+            justify-content: center;
+            text-align: center;
+          }
+          #top .hero-card-wrap .tech-panel {
+            max-width: 320px;
+          }
+          .profile-photo-panel {
+            border-radius: 19px;
+          }
+          .profile-photo-wrap {
+            border-radius: 19px;
+          }
+          .profile-photo-frame {
+            border-radius: 14px;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .profile-photo {
+            transition: none;
+          }
         }
         @media (max-width: 920px) {
           .hero-grid {

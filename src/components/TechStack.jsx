@@ -4,12 +4,101 @@ import { TECH_STACK, STACK_CATEGORIES } from '../data/portfolioData';
 
 export default function TechStack() {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [isPaused, setIsPaused] = useState(false);
   const [ref, visible] = useReveal();
 
   const filteredTech =
     activeCategory === 'All'
       ? TECH_STACK
       : TECH_STACK.filter((item) => item.category === activeCategory);
+
+  const renderTechCards = (isDuplicate = false) =>
+    filteredTech.map((tech) => (
+      <article
+        key={`${isDuplicate ? 'duplicate-' : ''}${tech.id}`}
+        className={`tech-panel stack-card reveal ${visible ? 'is-visible' : ''}`}
+        style={{
+          padding: '1.35rem',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: '0.9rem',
+        }}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+      >
+        <div>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '0.85rem',
+            }}
+          >
+            <span
+              className="font-mono"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '0.32rem 0.62rem',
+                borderRadius: '7px',
+                fontSize: '0.74rem',
+                fontWeight: 600,
+                color: 'var(--blue-cyan)',
+                background: 'rgba(14, 165, 233, 0.12)',
+                border: '1px solid rgba(56, 189, 248, 0.28)',
+              }}
+            >
+              {tech.code}
+            </span>
+            <span
+              className="font-mono"
+              style={{
+                fontSize: '0.7rem',
+                color: 'var(--text-muted)',
+                textTransform: 'uppercase',
+              }}
+            >
+              {tech.category}
+            </span>
+          </div>
+
+          <h3
+            className="font-display"
+            style={{
+              margin: '0 0 0.25rem',
+              fontSize: '1.18rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+            }}
+          >
+            {tech.name}
+          </h3>
+          <div
+            className="font-mono"
+            style={{
+              fontSize: '0.76rem',
+              color: 'var(--blue-ice)',
+              marginBottom: '0.55rem',
+            }}
+          >
+            {tech.focus}
+          </div>
+          <p
+            style={{
+              margin: 0,
+              fontSize: '0.87rem',
+              color: 'var(--text-secondary)',
+              lineHeight: 1.6,
+            }}
+          >
+            {tech.description}
+          </p>
+        </div>
+      </article>
+    ));
 
   return (
     <section id="stack" className="section">
@@ -42,7 +131,7 @@ export default function TechStack() {
               gap: '0.4rem',
               padding: '0.35rem',
               borderRadius: '11px',
-              background: 'rgba(11, 18, 32, 0.9)',
+              background: 'var(--filter-bg)',
               border: '1px solid var(--border-subtle)',
             }}
           >
@@ -54,7 +143,9 @@ export default function TechStack() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => {
+                    setActiveCategory(category);
+                  }}
                   className="font-mono"
                   style={{
                     padding: '0.48rem 0.9rem',
@@ -78,104 +169,67 @@ export default function TechStack() {
           </div>
         </div>
 
-        {/* Tech Grid */}
-        <div className="stack-grid">
-          {filteredTech.map((tech, idx) => (
+        <div
+          className="stack-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Technical stack"
+        >
+          <div className="stack-carousel-viewport">
             <div
-              key={tech.id}
-              className={`tech-panel reveal ${visible ? 'is-visible' : ''}`}
+              className="stack-carousel-track"
               style={{
-                padding: '1.35rem',
-                transitionDelay: `${Math.min(idx * 45, 280)}ms`,
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: '0.9rem',
+                animationDuration: `${Math.max(16, filteredTech.length * 4.5)}s`,
+                animationPlayState: isPaused ? 'paused' : 'running',
               }}
             >
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: '0.85rem',
-                  }}
-                >
-                  <span
-                    className="font-mono"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      padding: '0.32rem 0.62rem',
-                      borderRadius: '7px',
-                      fontSize: '0.74rem',
-                      fontWeight: 600,
-                      color: 'var(--blue-cyan)',
-                      background: 'rgba(14, 165, 233, 0.12)',
-                      border: '1px solid rgba(56, 189, 248, 0.28)',
-                    }}
-                  >
-                    {tech.code}
-                  </span>
-
-                  <span
-                    className="font-mono"
-                    style={{
-                      fontSize: '0.7rem',
-                      color: 'var(--text-muted)',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {tech.category}
-                  </span>
-                </div>
-
-                <h3
-                  className="font-display"
-                  style={{
-                    margin: '0 0 0.25rem',
-                    fontSize: '1.18rem',
-                    fontWeight: 700,
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {tech.name}
-                </h3>
-
-                <div
-                  className="font-mono"
-                  style={{
-                    fontSize: '0.76rem',
-                    color: 'var(--blue-ice)',
-                    marginBottom: '0.55rem',
-                  }}
-                >
-                  {tech.focus}
-                </div>
-
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: '0.87rem',
-                    color: 'var(--text-secondary)',
-                    lineHeight: 1.6,
-                  }}
-                >
-                  {tech.description}
-                </p>
-              </div>
+              <div className="stack-marquee-group">{renderTechCards()}</div>
+              <div className="stack-marquee-group" aria-hidden="true">{renderTechCards(true)}</div>
             </div>
-          ))}
+          </div>
         </div>
       </div>
 
       <style>{`
-        .stack-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-          gap: 1.1rem;
+        .stack-carousel {
+          width: 100%;
+        }
+        .stack-carousel-viewport {
+          overflow: hidden;
+        }
+        .stack-carousel-track {
+          display: flex;
+          width: max-content;
+          animation: stack-marquee linear infinite;
+        }
+        .stack-marquee-group {
+          display: flex;
+          flex: none;
+          align-items: stretch;
+          gap: 1rem;
+          padding-right: 1rem;
+        }
+        .stack-card {
+          flex: 0 0 clamp(240px, 28vw, 320px);
+          min-height: 210px;
+        }
+        @media (max-width: 480px) {
+          .stack-card {
+            flex-basis: 250px;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .stack-carousel-viewport {
+            overflow-x: auto;
+            scrollbar-width: thin;
+          }
+          .stack-carousel-track {
+            animation: none;
+          }
+        }
+        @keyframes stack-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
         }
       `}</style>
     </section>

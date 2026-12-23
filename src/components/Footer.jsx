@@ -7,7 +7,7 @@ export default function Footer() {
       style={{
         borderTop: '1px solid var(--border-subtle)',
         padding: '2rem 0',
-        backgroundColor: 'rgba(6, 10, 18, 0.9)',
+        backgroundColor: 'var(--footer-bg)',
       }}
     >
       <div

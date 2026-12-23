@@ -168,7 +168,6 @@ export default function Contact() {
                 <input
                   type="text"
                   required
-                  placeholder="Jane Doe"
                   value={senderName}
                   onChange={(e) => setSenderName(e.target.value)}
                   className="tech-input"
@@ -182,7 +181,6 @@ export default function Contact() {
                 <input
                   type="text"
                   required
-                  placeholder="Project / Internship Inquiry"
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   className="tech-input"
@@ -197,7 +195,6 @@ export default function Contact() {
               <textarea
                 rows={4}
                 required
-                placeholder="Write a quick message — this opens directly in your email client."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className="tech-input"
@@ -250,6 +247,14 @@ export default function Contact() {
         @media (max-width: 560px) {
           .form-row {
             flex-direction: column;
+          }
+          .contact-grid form,
+          .contact-grid > div > div {
+            min-width: 0;
+          }
+          .contact-grid .btn-primary,
+          .contact-grid .btn-secondary {
+            max-width: 100%;
           }
         }
       `}</style>

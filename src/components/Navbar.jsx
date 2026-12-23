@@ -1,19 +1,22 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Terminal } from 'lucide-react';
+import { Menu, X, Sun, Moon } from 'lucide-react';
 import { useScrollProgress } from '../hooks/useReveal';
-import { PROFILE } from '../data/portfolioData';
 
 const NAV_LINKS = [
   { label: 'About', href: '#about' },
   { label: 'Stack', href: '#stack' },
-  { label: 'Hackathons', href: '#hackathons' },
-  { label: 'Projects', href: '#projects' },
+  { label: 'Activities', href: '#activities' },
   { label: 'Contact', href: '#contact' },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('portfolio-theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  });
   const progress = useScrollProgress();
 
   useEffect(() => {
@@ -22,6 +25,11 @@ export default function Navbar() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('portfolio-theme', theme);
+  }, [theme]);
 
   return (
     <header
@@ -32,7 +40,7 @@ export default function Navbar() {
         right: 0,
         zIndex: 50,
         transition: 'background-color 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease',
-        backgroundColor: scrolled ? 'rgba(6, 10, 18, 0.84)' : 'rgba(6, 10, 18, 0.3)',
+        backgroundColor: scrolled ? 'var(--header-scrolled)' : 'var(--header-base)',
         backdropFilter: scrolled ? 'blur(14px)' : 'blur(6px)',
         borderBottom: scrolled
           ? '1px solid rgba(56, 189, 248, 0.14)'
@@ -65,34 +73,16 @@ export default function Navbar() {
       >
         <a
           href="#top"
+          aria-label="Back to top"
           style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.6rem',
             textDecoration: 'none',
             color: 'var(--text-primary)',
+            width: '1px',
+            height: '1px',
+            overflow: 'hidden',
+            position: 'absolute',
           }}
-        >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '34px',
-              height: '34px',
-              borderRadius: '8px',
-              background: 'rgba(37, 99, 235, 0.16)',
-              border: '1px solid rgba(56, 189, 248, 0.35)',
-              color: 'var(--blue-cyan)',
-            }}
-          >
-            <Terminal size={17} />
-          </span>
-          <span className="font-mono" style={{ fontWeight: 600, fontSize: '0.95rem', letterSpacing: '0.02em' }}>
-            {PROFILE.shortHandle}
-            <span style={{ color: 'var(--blue-cyan)' }}>dev</span>
-          </span>
-        </a>
+        />
 
         {/* Desktop links */}
         <div className="nav-desktop">
@@ -104,18 +94,37 @@ export default function Navbar() {
           <a href="#contact" className="btn-primary" style={{ padding: '0.52rem 1rem', fontSize: '0.84rem' }}>
             Let&apos;s Connect
           </a>
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
         </div>
 
         {/* Mobile menu button */}
-        <button
-          type="button"
-          className="nav-mobile-toggle"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        <div className="nav-mobile-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+          >
+            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
+          <button
+            type="button"
+            className="nav-mobile-toggle"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile drawer */}
@@ -126,7 +135,7 @@ export default function Navbar() {
           opacity: menuOpen ? 1 : 0,
           overflow: 'hidden',
           transition: 'max-height 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease',
-          backgroundColor: 'rgba(11, 18, 32, 0.96)',
+          backgroundColor: 'var(--drawer-bg)',
           borderBottom: menuOpen ? '1px solid rgba(56, 189, 248, 0.16)' : 'none',
         }}
       >
@@ -152,10 +161,28 @@ export default function Navbar() {
       </div>
 
       <style>{`
+        .theme-toggle {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 38px;
+          height: 38px;
+          border-radius: 8px;
+          border: 1px solid var(--border-tech);
+          background: var(--bg-surface);
+          color: var(--text-primary);
+          cursor: pointer;
+        }
+        .nav-mobile-actions {
+          display: none;
+          align-items: center;
+          gap: 0.6rem;
+        }
         .nav-desktop {
           display: flex;
           align-items: center;
           gap: 1.75rem;
+          margin-left: auto;
         }
         .nav-link {
           color: var(--text-secondary);
@@ -183,7 +210,7 @@ export default function Navbar() {
         }
         .nav-mobile-toggle {
           display: none;
-          background: rgba(16, 26, 46, 0.8);
+          background: var(--bg-surface);
           border: 1px solid var(--border-tech);
           color: var(--text-primary);
           border-radius: 8px;
@@ -193,6 +220,9 @@ export default function Navbar() {
         @media (max-width: 768px) {
           .nav-desktop {
             display: none;
+          }
+          .nav-mobile-actions {
+            display: inline-flex;
           }
           .nav-mobile-toggle {
             display: inline-flex;
