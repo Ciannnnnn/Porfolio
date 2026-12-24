@@ -21,7 +21,7 @@ export default function Footer() {
         }}
       >
         <div className="font-mono" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-          © {new Date().getFullYear()} {PROFILE.name} · Built with React &amp; Vite
+          © {new Date().getFullYear()} {PROFILE.name}
         </div>
 
         <a

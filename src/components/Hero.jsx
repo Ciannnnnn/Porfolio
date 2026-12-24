@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Check, Copy, Mail, MapPin, GraduationCap, Cpu } from 'lucide-react';
+import { ArrowRight, MapPin, GraduationCap, Cpu } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 export default function Hero() {
-  const [copied, setCopied] = useState(false);
   const [typedRole, setTypedRole] = useState('');
   const roles = ['Full Stack Developer', 'Mobile App Developer', 'Systems Developer', 'Web Developer'];
 
@@ -41,16 +40,6 @@ export default function Hero() {
     timeoutId = window.setTimeout(typeNextCharacter, 300);
     return () => window.clearTimeout(timeoutId);
   }, []);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.contacts.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      window.location.href = `mailto:${PROFILE.contacts.email}`;
-    }
-  };
 
   return (
     <section
@@ -162,12 +151,6 @@ export default function Hero() {
               <ArrowRight size={17} />
             </a>
 
-            <button type="button" onClick={handleCopyEmail} className="btn-secondary">
-              {copied ? <Check size={16} color="#38bdf8" /> : <Copy size={16} />}
-              <span className="font-mono" style={{ fontSize: '0.84rem' }}>
-                {copied ? 'Email Copied!' : PROFILE.contacts.email}
-              </span>
-            </button>
           </div>
 
           {/* Quick Spec Bar */}
@@ -325,6 +308,12 @@ export default function Hero() {
           }
           .hero-card-wrap {
             width: 100%;
+            display: flex;
+            justify-content: center;
+          }
+          .profile-photo-wrap {
+            max-width: 320px;
+            margin-inline: auto;
           }
         }
         @media (max-width: 480px) {

@@ -1,32 +1,70 @@
 import { useState } from 'react';
-import { Mail, ExternalLink, Copy, Check, Send, Facebook } from 'lucide-react';
+import { Mail, ExternalLink, Send, Facebook } from 'lucide-react';
 import { useReveal } from '../hooks/useReveal';
 import { PROFILE } from '../data/portfolioData';
 
+const EMAILJS_ENDPOINT = 'https://api.emailjs.com/api/v1.0/email/send';
+const emailJsConfig = {
+  serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID,
+  templateId: import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+  publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
+};
+
 export default function Contact() {
   const [ref, visible] = useReveal();
-  const [copied, setCopied] = useState(false);
   const [senderName, setSenderName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [submissionStatus, setSubmissionStatus] = useState({ type: 'idle', message: '' });
 
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(PROFILE.contacts.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      window.location.href = `mailto:${PROFILE.contacts.email}`;
-    }
-  };
-
-  const handleComposeSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const mailSubject = encodeURIComponent(subject || `Portfolio Inquiry from ${senderName || 'Visitor'}`);
-    const mailBody = encodeURIComponent(
-      `${message}\n\n— ${senderName || 'Portfolio Visitor'}`
-    );
-    window.location.href = `mailto:${PROFILE.contacts.email}?subject=${mailSubject}&body=${mailBody}`;
+
+    if (!emailJsConfig.serviceId || !emailJsConfig.templateId || !emailJsConfig.publicKey) {
+      setSubmissionStatus({
+        type: 'error',
+        message: 'Email sending is not configured yet. Please use the Send Email button instead.',
+      });
+      return;
+    }
+
+    setSubmissionStatus({ type: 'sending', message: 'Sending your message...' });
+
+    try {
+      const response = await fetch(EMAILJS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          service_id: emailJsConfig.serviceId,
+          template_id: emailJsConfig.templateId,
+          user_id: emailJsConfig.publicKey,
+          template_params: {
+            from_name: senderName,
+            from_email: senderEmail,
+            reply_to: senderEmail,
+            subject,
+            message,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`EmailJS returned HTTP ${response.status}.`);
+      }
+
+      setSubmissionStatus({ type: 'success', message: 'Your message was sent successfully.' });
+      setSenderName('');
+      setSenderEmail('');
+      setSubject('');
+      setMessage('');
+    } catch (error) {
+      console.error('Unable to send contact form email:', error);
+      setSubmissionStatus({
+        type: 'error',
+        message: 'Your message could not be sent. Please try again or use the Send Email button.',
+      });
+    }
   };
 
   return (
@@ -92,15 +130,6 @@ export default function Contact() {
                   <Mail size={14} />
                   Send Email
                 </a>
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  className="btn-secondary"
-                  style={{ padding: '0.55rem 1rem', fontSize: '0.82rem' }}
-                >
-                  {copied ? <Check size={14} color="#38bdf8" /> : <Copy size={14} />}
-                  {copied ? 'Copied' : 'Copy Address'}
-                </button>
               </div>
             </div>
 
@@ -147,7 +176,7 @@ export default function Contact() {
 
           {/* Quick Message Composer */}
           <form
-            onSubmit={handleComposeSubmit}
+            onSubmit={handleSubmit}
             className={`tech-panel corner-frame reveal reveal-delay-2 ${visible ? 'is-visible' : ''}`}
             style={{
               padding: '1.75rem',
@@ -176,17 +205,30 @@ export default function Contact() {
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', flex: 1 }}>
                 <span className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-                  Subject
+                  Your Email
                 </span>
                 <input
-                  type="text"
+                  type="email"
                   required
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  value={senderEmail}
+                  onChange={(e) => setSenderEmail(e.target.value)}
                   className="tech-input"
                 />
               </label>
             </div>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+              <span className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                Subject
+              </span>
+              <input
+                type="text"
+                required
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                className="tech-input"
+              />
+            </label>
 
             <label style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
               <span className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
@@ -202,10 +244,27 @@ export default function Contact() {
               />
             </label>
 
+            {submissionStatus.message && (
+              <p
+                role={submissionStatus.type === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
+                style={{
+                  margin: 0,
+                  color: submissionStatus.type === 'error'
+                    ? '#f87171'
+                    : submissionStatus.type === 'success'
+                      ? '#34d399'
+                      : 'var(--text-secondary)',
+                }}
+              >
+                {submissionStatus.message}
+              </p>
+            )}
+
             <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="submit" className="btn-primary">
+              <button type="submit" className="btn-primary" disabled={submissionStatus.type === 'sending'}>
                 <Send size={15} />
-                Compose in Mail App
+                {submissionStatus.type === 'sending' ? 'Sending...' : 'Send Message'}
               </button>
             </div>
           </form>
