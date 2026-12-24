@@ -1,10 +1,53 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, MapPin, GraduationCap, Cpu } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, MapPin, GraduationCap, Cpu, Volume2 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 export default function Hero() {
   const [typedRole, setTypedRole] = useState('');
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const utteranceRef = useRef(null);
   const roles = ['Full Stack Developer', 'Mobile App Developer', 'Systems Developer', 'Web Developer'];
+
+  const stopSpeaking = () => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    utteranceRef.current = null;
+    setIsSpeaking(false);
+  };
+
+  const speakBio = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(PROFILE.bio);
+    utterance.rate = 1;
+    utterance.pitch = 1;
+    utterance.lang = 'en-US';
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => {
+      utteranceRef.current = null;
+      setIsSpeaking(false);
+    };
+    utterance.onerror = () => {
+      utteranceRef.current = null;
+      setIsSpeaking(false);
+    };
+
+    utteranceRef.current = utterance;
+    synth.speak(utterance);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let timeoutId;
@@ -198,7 +241,23 @@ export default function Hero() {
 
         {/* Right Column: Portrait Blueprint Card */}
         <div className="hero-card-wrap">
-          <div className="profile-photo-wrap">
+          <div
+            className="profile-photo-wrap"
+            onMouseEnter={speakBio}
+            onMouseLeave={stopSpeaking}
+            onClick={() => (isSpeaking ? stopSpeaking() : speakBio())}
+            role="button"
+            tabIndex={0}
+            aria-label={isSpeaking ? 'Stop reading bio aloud' : 'Read bio aloud'}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (isSpeaking) stopSpeaking();
+                else speakBio();
+              }
+            }}
+          >
+            <span className="profile-photo-spin-border" aria-hidden="true" />
             <div
               className="tech-panel profile-photo-panel"
               style={{
@@ -217,6 +276,13 @@ export default function Hero() {
                   aria-hidden="true"
                   className="profile-photo profile-photo-dark"
                 />
+                <div
+                  className={`profile-voice-badge font-mono ${isSpeaking ? 'is-speaking' : ''}`}
+                  aria-hidden="true"
+                >
+                  <Volume2 size={14} />
+                  <span>{isSpeaking ? 'Speaking...' : 'Hover to listen'}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -239,6 +305,85 @@ export default function Hero() {
           max-width: 390px;
           margin: 0 auto;
           border-radius: 22px;
+          cursor: pointer;
+        }
+        .profile-voice-badge {
+          position: absolute;
+          left: 50%;
+          bottom: 0.75rem;
+          transform: translateX(-50%) translateY(6px);
+          z-index: 3;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.35rem 0.72rem;
+          border-radius: 999px;
+          font-size: 0.68rem;
+          font-weight: 500;
+          letter-spacing: 0.03em;
+          color: #f8fafc;
+          background: rgba(6, 10, 18, 0.72);
+          border: 1px solid rgba(56, 189, 248, 0.38);
+          backdrop-filter: blur(8px);
+          opacity: 0;
+          pointer-events: none;
+          white-space: nowrap;
+          transition: opacity 250ms ease, transform 250ms ease, border-color 250ms ease;
+        }
+        .profile-photo-wrap:hover .profile-voice-badge,
+        .profile-voice-badge.is-speaking {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+        .profile-voice-badge.is-speaking {
+          border-color: var(--blue-cyan);
+          box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+        }
+        .profile-photo-spin-border {
+          position: absolute;
+          inset: -2px;
+          z-index: 2;
+          border-radius: 24px;
+          padding: 2.5px;
+          overflow: hidden;
+          pointer-events: none;
+          opacity: 0;
+          transition: opacity 320ms ease;
+          -webkit-mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+          -webkit-mask-composite: xor;
+          mask:
+            linear-gradient(#000 0 0) content-box,
+            linear-gradient(#000 0 0);
+          mask-composite: exclude;
+        }
+        .profile-photo-spin-border::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 190%;
+          aspect-ratio: 1 / 1;
+          transform: translate(-50%, -50%) rotate(0deg);
+          background: conic-gradient(
+            from 0deg,
+            transparent 0deg 35deg,
+            var(--blue-cyan) 65deg,
+            var(--blue-cobalt) 95deg,
+            transparent 125deg 215deg,
+            var(--blue-ice) 245deg,
+            var(--blue-electric) 275deg,
+            transparent 305deg 360deg
+          );
+          animation: profileBorderSpin 3s linear infinite;
+          animation-play-state: paused;
+        }
+        .profile-photo-wrap:hover .profile-photo-spin-border {
+          opacity: 1;
+        }
+        .profile-photo-wrap:hover .profile-photo-spin-border::before {
+          animation-play-state: running;
         }
         .profile-photo-panel {
           position: relative;
@@ -248,6 +393,14 @@ export default function Hero() {
           border-radius: 22px;
           border-color: var(--profile-card-border);
           box-shadow: var(--profile-card-shadow);
+        }
+        @keyframes profileBorderSpin {
+          from {
+            transform: translate(-50%, -50%) rotate(0deg);
+          }
+          to {
+            transform: translate(-50%, -50%) rotate(360deg);
+          }
         }
         .profile-photo-frame {
           position: relative;
@@ -347,6 +500,9 @@ export default function Hero() {
           .profile-photo-wrap {
             border-radius: 19px;
           }
+          .profile-photo-spin-border {
+            border-radius: 21px;
+          }
           .profile-photo-frame {
             border-radius: 14px;
           }
@@ -354,6 +510,9 @@ export default function Hero() {
         @media (prefers-reduced-motion: reduce) {
           .profile-photo {
             transition: none;
+          }
+          .profile-photo-spin-border::before {
+            animation: none;
           }
         }
         @media (max-width: 920px) {

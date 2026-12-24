@@ -93,28 +93,32 @@ export default function About() {
                   </article>
                   {index < EDUCATION.length - 1 && (
                     <div className="education-arrow" aria-hidden="true">
-                      <svg viewBox="0 0 120 54" className="education-curve">
+                      <svg viewBox="0 0 36 44" className="education-connector">
                         <defs>
-                          <linearGradient id={`education-gradient-${index}`} x1="0" x2="1" y1="0" y2="1">
-                            <stop offset="0%" stopColor="#2563eb" />
-                            <stop offset="100%" stopColor="#38bdf8" />
+                          <linearGradient id={`education-gradient-${index}`} x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stopColor="var(--blue-cobalt)" stopOpacity="0.25" />
+                            <stop offset="60%" stopColor="var(--blue-electric)" stopOpacity="0.9" />
+                            <stop offset="100%" stopColor="var(--blue-cyan)" stopOpacity="1" />
                           </linearGradient>
                         </defs>
-                        <path
-                          d={index % 2 === 0
-                            ? 'M60 1 C60 20 96 15 96 31 C96 40 78 47 60 47'
-                            : 'M60 1 C60 20 24 15 24 31 C24 40 42 47 60 47'}
-                          className="education-curve-base"
-                        />
-                        <path
-                          d={index % 2 === 0
-                            ? 'M60 1 C60 20 96 15 96 31 C96 40 78 47 60 47'
-                            : 'M60 1 C60 20 24 15 24 31 C24 40 42 47 60 47'}
-                          className="education-curve-flow"
+                        <circle cx="18" cy="4" r="2.2" className="education-dot" />
+                        <line x1="18" y1="6.5" x2="18" y2="33" className="education-track" />
+                        <line
+                          x1="18"
+                          y1="6.5"
+                          x2="18"
+                          y2="33"
+                          className="education-beam"
                           stroke={`url(#education-gradient-${index})`}
+                          style={{ animationDelay: `${index * 0.35}s` }}
                         />
                         <path
-                          d="M54 41 L60 48 L66 41"
+                          d="M13.5 23.5 L18 28 L22.5 23.5"
+                          className="education-chevron-ghost"
+                          style={{ animationDelay: `${index * 0.35}s` }}
+                        />
+                        <path
+                          d="M12.5 29.5 L18 35 L23.5 29.5"
                           className="education-arrowhead"
                           stroke={`url(#education-gradient-${index})`}
                         />
@@ -220,40 +224,73 @@ export default function About() {
         .education-arrow {
           display: flex;
           justify-content: center;
-          height: 3.25rem;
+          align-items: center;
+          height: 2.75rem;
+          margin: 0.1rem 0;
         }
-        .education-curve {
-          width: 120px;
+        .education-connector {
+          width: 36px;
           height: 100%;
           overflow: visible;
         }
-        .education-curve-base,
-        .education-curve-flow,
+        .education-dot {
+          fill: var(--blue-cyan);
+          opacity: 0.7;
+        }
+        .education-track,
+        .education-beam,
+        .education-chevron-ghost,
         .education-arrowhead {
           fill: none;
           stroke-linecap: round;
           stroke-linejoin: round;
         }
-        .education-curve-base {
+        .education-track {
           stroke: var(--border-tech);
-          stroke-width: 6;
-          opacity: 0.4;
+          stroke-width: 1.5;
         }
-        .education-curve-flow {
-          stroke-width: 2.5;
-          stroke-dasharray: 5 7;
-          animation: educationFlow 2.4s linear infinite;
+        .education-beam {
+          stroke-width: 2;
+          stroke-dasharray: 10 24;
+          animation: educationBeam 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .education-chevron-ghost {
+          stroke: var(--blue-cyan);
+          stroke-width: 1.5;
+          opacity: 0.2;
+          animation: educationChevronPulse 1.9s ease-in-out infinite;
         }
         .education-arrowhead {
-          stroke-width: 2.5;
+          stroke-width: 2;
+          filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.35));
         }
-        @keyframes educationFlow {
-          to {
+        @keyframes educationBeam {
+          0% {
+            stroke-dashoffset: 10;
+            opacity: 0;
+          }
+          20% {
+            opacity: 1;
+          }
+          80% {
+            opacity: 1;
+          }
+          100% {
             stroke-dashoffset: -24;
+            opacity: 0;
+          }
+        }
+        @keyframes educationChevronPulse {
+          0%, 100% {
+            opacity: 0.12;
+          }
+          50% {
+            opacity: 0.55;
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .education-curve-flow {
+          .education-beam,
+          .education-chevron-ghost {
             animation: none;
           }
         }

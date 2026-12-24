@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useReveal } from '../hooks/useReveal';
 import { TECH_STACK, STACK_CATEGORIES } from '../data/portfolioData';
+import { TechIcon } from './TechIcons';
 
 export default function TechStack() {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -37,21 +38,19 @@ export default function TechStack() {
             }}
           >
             <span
-              className="font-mono"
+              title={tech.name}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '0.32rem 0.62rem',
-                borderRadius: '7px',
-                fontSize: '0.74rem',
-                fontWeight: 600,
-                color: 'var(--blue-cyan)',
-                background: 'rgba(14, 165, 233, 0.12)',
-                border: '1px solid rgba(56, 189, 248, 0.28)',
+                width: '42px',
+                height: '42px',
+                borderRadius: '10px',
+                background: 'rgba(14, 165, 233, 0.08)',
+                border: '1px solid rgba(56, 189, 248, 0.22)',
               }}
             >
-              {tech.code}
+              <TechIcon id={tech.id} size={26} />
             </span>
             <span
               className="font-mono"
