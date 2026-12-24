@@ -5,6 +5,7 @@ import { PROFILE } from '../data/portfolioData';
 export default function Hero() {
   const [typedRole, setTypedRole] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [audioUnlocked, setAudioUnlocked] = useState(false);
   const utteranceRef = useRef(null);
   const roles = ['Full Stack Developer', 'Mobile App Developer', 'Systems Developer', 'Web Developer'];
 
@@ -16,11 +17,17 @@ export default function Hero() {
     setIsSpeaking(false);
   };
 
-  const speakBio = () => {
+  const speakBio = (fromGesture = false) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    if (!fromGesture && !audioUnlocked) return;
 
     const synth = window.speechSynthesis;
-    synth.cancel();
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+    }
+    if (synth.paused) {
+      synth.resume();
+    }
 
     const utterance = new SpeechSynthesisUtterance(PROFILE.bio);
     utterance.rate = 1;
@@ -42,7 +49,16 @@ export default function Hero() {
   };
 
   useEffect(() => {
+    const unlockAudio = () => {
+      setAudioUnlocked(true);
+    };
+
+    window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
+
     return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
@@ -243,17 +259,22 @@ export default function Hero() {
         <div className="hero-card-wrap">
           <div
             className="profile-photo-wrap"
-            onMouseEnter={speakBio}
+            onMouseEnter={() => speakBio(false)}
             onMouseLeave={stopSpeaking}
-            onClick={() => (isSpeaking ? stopSpeaking() : speakBio())}
+            onClick={() => {
+              setAudioUnlocked(true);
+              if (isSpeaking) stopSpeaking();
+              else speakBio(true);
+            }}
             role="button"
             tabIndex={0}
             aria-label={isSpeaking ? 'Stop reading bio aloud' : 'Read bio aloud'}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
+                setAudioUnlocked(true);
                 if (isSpeaking) stopSpeaking();
-                else speakBio();
+                else speakBio(true);
               }
             }}
           >
@@ -281,7 +302,13 @@ export default function Hero() {
                   aria-hidden="true"
                 >
                   <Volume2 size={14} />
-                  <span>{isSpeaking ? 'Speaking...' : 'Hover to listen'}</span>
+                  <span>
+                    {isSpeaking
+                      ? 'Speaking...'
+                      : audioUnlocked
+                        ? 'Hover to listen'
+                        : 'Click to listen'}
+                  </span>
                 </div>
               </div>
             </div>

@@ -5,12 +5,14 @@ import TechStack from './components/TechStack';
 import Hackathons from './components/Hackathons';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
+import CursorGlow from './components/CursorGlow';
 
 export default function App() {
   return (
     <div className="tech-grid-bg" style={{ minHeight: '100vh', position: 'relative' }}>
+      <CursorGlow />
       <Navbar />
-      <main>
+      <main style={{ position: 'relative', zIndex: 1 }}>
         <Hero />
         <About />
         <TechStack />
