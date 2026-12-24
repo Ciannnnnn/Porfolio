@@ -67,7 +67,7 @@ export default function Navbar() {
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
+          justifyContent: 'flex-end',
           height: '68px',
         }}
       >
