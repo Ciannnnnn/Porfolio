@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { FileText, Maximize2, X, Download, Calendar, MapPin, Award } from 'lucide-react';
+import { FileText, Maximize2, X, Download, Calendar, MapPin, Award, Trophy } from 'lucide-react';
 import { useReveal } from '../hooks/useReveal';
 import { HACKATHONS } from '../data/portfolioData';
 
@@ -98,14 +98,14 @@ export default function Hackathons() {
                         color: 'var(--blue-cyan)',
                       }}
                     >
-                      <Award size={28} />
+                      {item.assetType === 'award' ? <Trophy size={28} /> : <Award size={28} />}
                     </div>
                     <div>
                       <div className="font-mono" style={{ fontSize: '0.74rem', color: 'var(--blue-cyan)' }}>
-                        PSITE — CENTRAL LUZON REGION
+                        {item.previewLabel || 'COMPETITION CREDENTIAL'}
                       </div>
                       <div className="font-display" style={{ fontSize: '1.15rem', fontWeight: 700, marginTop: '0.2rem' }}>
-                        Certificate of Participation
+                        {item.previewTitle || item.badge}
                       </div>
                       <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
                         {item.theme}
@@ -192,29 +192,56 @@ export default function Hackathons() {
                 </div>
 
                 {/* Action buttons */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.7rem' }}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveAsset(item)}
-                    className="btn-primary"
-                    style={{ padding: '0.6rem 1.05rem', fontSize: '0.84rem' }}
-                  >
-                    {item.assetType === 'pdf' ? <FileText size={15} /> : <Maximize2 size={15} />}
-                    {item.assetType === 'pdf' ? 'View Certificate (PDF)' : 'Inspect Photo'}
-                  </button>
+                {(item.assetUrl || item.certificateUrl) && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.7rem' }}>
+                    {item.assetUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveAsset(item)}
+                        className="btn-primary"
+                        style={{ padding: '0.6rem 1.05rem', fontSize: '0.84rem' }}
+                      >
+                        {item.assetType === 'pdf' ? <FileText size={15} /> : <Maximize2 size={15} />}
+                        {item.assetType === 'pdf' ? 'View Certificate (PDF)' : 'Inspect Photo'}
+                      </button>
+                    )}
 
-                  {item.assetType === 'pdf' && (
-                    <a
-                      href={item.assetUrl}
-                      download="John_Cian_Lioc_RAITE_2026_Certificate.pdf"
-                      className="btn-secondary"
-                      style={{ padding: '0.6rem 1.05rem', fontSize: '0.84rem' }}
-                    >
-                      <Download size={15} />
-                      Download PDF
-                    </a>
-                  )}
-                </div>
+                    {item.certificateUrl && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveAsset({
+                            ...item,
+                            assetType: 'pdf',
+                            assetUrl: item.certificateUrl,
+                            badge: 'Certificate of Recognition',
+                          })
+                        }
+                        className="btn-secondary"
+                        style={{ padding: '0.6rem 1.05rem', fontSize: '0.84rem' }}
+                      >
+                        <FileText size={15} />
+                        View Certificate
+                      </button>
+                    )}
+
+                    {(item.assetType === 'pdf' || item.certificateUrl) && (
+                      <a
+                        href={item.assetType === 'pdf' ? item.assetUrl : item.certificateUrl}
+                        download={
+                          item.assetType === 'pdf'
+                            ? item.downloadName || `${item.id}.pdf`
+                            : item.certificateDownloadName || `${item.id}-certificate.pdf`
+                        }
+                        className="btn-secondary"
+                        style={{ padding: '0.6rem 1.05rem', fontSize: '0.84rem' }}
+                      >
+                        <Download size={15} />
+                        Download PDF
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </article>
           ))}
@@ -328,13 +355,18 @@ export default function Hackathons() {
       <style>{`
         .hackathons-grid {
           display: grid;
-          grid-template-columns: repeat(2, 1fr);
+          grid-template-columns: repeat(3, 1fr);
           gap: 1.5rem;
         }
         article.tech-panel:hover .hackathon-img {
           transform: scale(1.04);
         }
-        @media (max-width: 860px) {
+        @media (max-width: 1024px) {
+          .hackathons-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+        @media (max-width: 720px) {
           .hackathons-grid {
             grid-template-columns: 1fr;
           }
