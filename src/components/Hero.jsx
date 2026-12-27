@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, MapPin, GraduationCap, Cpu, Volume2 } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
+import { useReveal } from '../hooks/useReveal';
 
 export default function Hero() {
+  const [heroRef, heroVisible] = useReveal();
   const [typedRole, setTypedRole] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [audioUnlocked, setAudioUnlocked] = useState(false);
@@ -124,9 +126,9 @@ export default function Hero() {
         }}
       />
 
-      <div className="container hero-grid">
+      <div className="container hero-grid" ref={heroRef}>
         {/* Left Column */}
-        <div>
+        <div className={`reveal ${heroVisible ? 'is-visible' : ''}`}>
           <div
             className="font-mono"
             style={{
@@ -256,7 +258,7 @@ export default function Hero() {
         </div>
 
         {/* Right Column: Portrait Blueprint Card */}
-        <div className="hero-card-wrap">
+        <div className={`hero-card-wrap reveal reveal-delay-2 ${heroVisible ? 'is-visible' : ''}`}>
           <div
             className="profile-photo-wrap"
             onMouseEnter={() => speakBio(false)}
