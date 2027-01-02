@@ -137,10 +137,8 @@ export default function Contact() {
       <div className="container" ref={ref}>
         <div className={`section-header reveal ${visible ? 'is-visible' : ''}`}>
           <div className="section-index">05 // Contact</div>
-          <h2 className="section-title">Let&apos;s Build Something Together</h2>
-          <p className="section-subtitle">
-            Reach out for OJT/internships, software collaborations, or hackathon teams.
-          </p>
+          <h2 className="section-title">Get In Touch</h2>
+          
         </div>
 
         <div className="contact-grid">
